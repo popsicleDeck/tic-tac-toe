@@ -12,7 +12,6 @@ function Gameboard() {
   const getBoard = () => board;
   const playerTurn = (row, column, player) => {
     // check for whether the user wrote into a valid cell (initial state = object)
-    if (board[row][column].getValue() != 0) return;
 
     board[row][column].addToken(player);
   };
@@ -56,15 +55,20 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
     console.log(`${getActivePlayer().name}'s turn`);
   };
   const playRound = (row, column) => {
-    console.log(`${getActivePlayer().name} writes ${getActivePlayer().token}`);
+    if (board.getBoard()[row][column].getValue() != 0) return;
     board.playerTurn(row, column, getActivePlayer().token);
+    console.log(`${getActivePlayer().name} writes ${getActivePlayer().token}`);
     // add checks for a winner and log the winner to the console
 
     switchPlayerTurn();
     printNewRound();
   };
   printNewRound();
-  return { playRound, getActivePlayer, getBoard: board.getBoard };
+  return {
+    playRound,
+    getActivePlayer,
+    getBoard: board.getBoard,
+  };
 }
 
 function ScreenController() {
