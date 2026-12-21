@@ -10,10 +10,10 @@ function Gameboard() {
     }
   }
   const getBoard = () => board;
-  const playerTurn = (column, player) => {
-    const availableSquare = board[row][column] === 0;
-    const row = column;
-    if (!availableSquare) return;
+  const playerTurn = (row, column, player) => {
+    // check for whether the user wrote into a valid cell (initial state = object)
+    if (board[row][column].getValue() != 0) return;
+
     board[row][column].addToken(player);
   };
 
@@ -32,7 +32,6 @@ function Cell() {
     value = player;
   };
   const getValue = () => value;
-  console.log(addToken, getValue);
   return {
     addToken,
     getValue,
@@ -59,7 +58,7 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
   const playRound = (row, column) => {
     console.log(`${getActivePlayer().name} writes ${getActivePlayer().token}`);
     board.playerTurn(row, column, getActivePlayer().token);
-    // add a check for a winner and console log the winner
+    // add checks for a winner and log the winner to the console
 
     switchPlayerTurn();
     printNewRound();
@@ -93,8 +92,12 @@ function ScreenController() {
   };
   function clickHandlerBoard(e) {
     const selectedColumn = e.target.dataset.column;
+    const selectedRow = e.target.parentElement.dataset.row;
+    const colIndex = e.target.getAttribute("data-column");
+    const rowIndex = e.target.parentElement.getAttribute("data-row");
+
     if (!selectedColumn) return;
-    game.playRound(selectedColumn);
+    game.playRound(rowIndex, colIndex);
     updateScreen();
   }
   boardDiv.addEventListener("click", clickHandlerBoard);
