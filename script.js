@@ -22,7 +22,7 @@ function Gameboard() {
     );
     console.log(boardWithCellValues);
   };
-  return { getBoard, dropToken, printBoard };
+  return { getBoard, playerTurn, printBoard };
 }
 
 function Cell() {
@@ -36,4 +36,33 @@ function Cell() {
     addToken,
     getValue,
   };
+}
+
+function GameController(playerOne = "Player One", playerTwo = "Player Two") {
+  const board = Gameboard();
+  const players = [
+    { name: playerOne, token: 1 },
+    { name: playerTwo, token: 2 },
+  ];
+  let activePlayer = players[0];
+
+  const switchPlayerTurn = () => {
+    activePlayer = activePlayer === players[0] ? players[1] : players[0];
+  };
+  const getActivePlayer = () => activePlayer;
+
+  const printNewRound = () => {
+    board.printBoard();
+    console.log(`${getActivePlayer().name}'s turn`);
+  };
+  const playRound = (row, column) => {
+    console.log(`${getActivePlayer().name} writes ${getActivePlayer().toen}`);
+    board.playerTurn(row, column, getActivePlayer().token);
+    // add a check for a winner and console log the winner
+
+    switchPlayerTurn();
+    printNewRound();
+  };
+  printNewRound();
+  return { playRound, getActivePlayer, getBoard: board.getBoard };
 }
