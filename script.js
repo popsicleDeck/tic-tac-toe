@@ -40,8 +40,8 @@ function Cell() {
 function GameController(playerOne = "Player One", playerTwo = "Player Two") {
   const board = Gameboard();
   const players = [
-    { name: playerOne, token: 1 },
-    { name: playerTwo, token: 2 },
+    { name: playerOne, token: "x" },
+    { name: playerTwo, token: "o" },
   ];
   let activePlayer = players[0];
 
