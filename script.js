@@ -55,8 +55,8 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
     board.printBoard();
     console.log(`${getActivePlayer().name}'s turn`);
   };
-  const playRound = (row, column) => {
-    console.log(`${getActivePlayer().name} writes ${getActivePlayer().toen}`);
+  const playRound = (column) => {
+    console.log(`${getActivePlayer().name} writes ${getActivePlayer().token}`);
     board.playerTurn(row, column, getActivePlayer().token);
     // add a check for a winner and console log the winner
 
@@ -66,3 +66,33 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
   printNewRound();
   return { playRound, getActivePlayer, getBoard: board.getBoard };
 }
+
+function ScreenController() {
+  const game = GameController();
+  const playerTurnDiv = document.querySelector(".turn");
+  const boardDiv = document.querySelector(".board");
+  const updateScreen = () => {
+    boardDiv.textContent = "";
+    const board = game.getBoard();
+    const activePlayer = game.getActivePlayer();
+    playerTurnDiv.textContent = `${activePlayer.name}'s turn`;
+    board.forEach((row) => {
+      row.forEach((cell, index) => {
+        const cellButton = document.createElement("button");
+        cellButton.classList.add("cell");
+        cellButton.dataset.column = index;
+        cellButton.textContent = cell.getValue();
+        boardDiv.appendChild(cellButton);
+      });
+    });
+  };
+  function clickHandlerBoard(e) {
+    const selectedColumn = e.target.dataset.column;
+    if (!selectedColumn) return;
+    game.playRound(selectedColumn);
+    updateScreen();
+  }
+  boardDiv.addEventListener("click", clickHandlerBoard);
+  updateScreen();
+}
+ScreenController();
