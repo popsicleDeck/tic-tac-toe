@@ -10,8 +10,9 @@ function Gameboard() {
     }
   }
   const getBoard = () => board;
-  const playerTurn = (row, column, player) => {
+  const playerTurn = (column, player) => {
     const availableSquare = board[row][column] === 0;
+    const row = column;
     if (!availableSquare) return;
     board[row][column].addToken(player);
   };
@@ -55,7 +56,7 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
     board.printBoard();
     console.log(`${getActivePlayer().name}'s turn`);
   };
-  const playRound = (column) => {
+  const playRound = (row, column) => {
     console.log(`${getActivePlayer().name} writes ${getActivePlayer().token}`);
     board.playerTurn(row, column, getActivePlayer().token);
     // add a check for a winner and console log the winner
@@ -76,13 +77,17 @@ function ScreenController() {
     const board = game.getBoard();
     const activePlayer = game.getActivePlayer();
     playerTurnDiv.textContent = `${activePlayer.name}'s turn`;
-    board.forEach((row) => {
+    board.forEach((row, index) => {
+      const cellContainer = document.createElement("div");
+      cellContainer.classList.add("cells");
+      cellContainer.dataset.row = index;
+      boardDiv.appendChild(cellContainer);
       row.forEach((cell, index) => {
         const cellButton = document.createElement("button");
         cellButton.classList.add("cell");
         cellButton.dataset.column = index;
         cellButton.textContent = cell.getValue();
-        boardDiv.appendChild(cellButton);
+        cellContainer.appendChild(cellButton);
       });
     });
   };
