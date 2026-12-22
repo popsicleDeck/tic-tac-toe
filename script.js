@@ -1,7 +1,7 @@
 function Gameboard() {
   const rows = 3;
   const columns = 3;
-  const board = [];
+  let board = [];
 
   for (let i = 0; i < rows; i++) {
     board[i] = [];
@@ -11,8 +11,6 @@ function Gameboard() {
   }
   const getBoard = () => board;
   const playerTurn = (row, column, player) => {
-    // check for whether the user wrote into a valid cell (initial state = object)
-
     board[row][column].addToken(player);
   };
 
@@ -53,6 +51,15 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
   let activePlayer = players[0];
 
   const switchPlayerTurn = () => {
+    if (
+      board
+        .getBoard()
+        .forEach(
+          (row) => row.filter((cell) => cell.getValue() === 0).length === 3,
+        )
+    ) {
+      return;
+    }
     activePlayer = activePlayer === players[0] ? players[1] : players[0];
   };
   const getActivePlayer = () => activePlayer;
@@ -75,26 +82,27 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
         b[row].filter((cell) => cell.getValue() == getActivePlayer().token)
           .length == 3
       ) {
-        console.log(`${getActivePlayer().name} wins`);
         gameEnd = true;
-        return;
       } else if (
         b[0][column].getValue() == b[1][column].getValue() &&
         b[1][column].getValue() == b[2][column].getValue()
       ) {
-        console.log(`${getActivePlayer().name} wins`);
         gameEnd = true;
-        return;
       } else if (
         (b[1][1].getValue() == b[0][0].getValue() &&
           b[1][1].getValue() == b[2][2].getValue()) ||
         (b[1][1].getValue() == b[0][2].getValue() &&
           b[1][1].getValue() === b[2][0].getValue())
       ) {
-        console.log(`${getActivePlayer().name} wins`);
         gameEnd = true;
-        return;
       }
+    }
+    if (gameEnd === true) {
+      console.log(`${getActivePlayer().name} wins`);
+      gameEnd = true;
+      document.querySelector(".turn").textContent =
+        `${getActivePlayer().name} wins`;
+      return;
     }
 
     switchPlayerTurn();
@@ -142,6 +150,9 @@ function ScreenController() {
     game.playRound(rowIndex, colIndex);
     updateScreen();
   }
+  document.querySelector(".restart").addEventListener("click", () => {
+    ScreenController();
+  });
   boardDiv.addEventListener("click", clickHandlerBoard);
   const getBoardDiv = () => boardDiv;
   updateScreen();
