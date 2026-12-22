@@ -38,6 +38,12 @@ function Cell() {
 }
 
 function GameController(playerOne = "Player One", playerTwo = "Player Two") {
+  playerOne = document.querySelector(".id1").value
+    ? document.querySelector(".id1").value
+    : playerOne;
+  playerTwo = document.querySelector(".id2").value
+    ? document.querySelector(".id2").value
+    : playerTwo;
   let gameEnd = false;
   const board = Gameboard();
   const players = [
