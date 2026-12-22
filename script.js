@@ -43,6 +43,7 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
     ? document.querySelector(".id2").value
     : playerTwo;
   let gameEnd = false;
+  const getGameEnd = () => gameEnd;
   const board = Gameboard();
   const players = [
     { name: playerOne, token: "x" },
@@ -99,7 +100,6 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
     }
     if (gameEnd === true) {
       console.log(`${getActivePlayer().name} wins`);
-      gameEnd = true;
       document.querySelector(".turn").textContent =
         `${getActivePlayer().name} wins`;
       return;
@@ -113,7 +113,7 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
     playRound,
     getActivePlayer,
     getBoard: board.getBoard,
-    gameEnd,
+    getGameEnd,
   };
 }
 
@@ -148,7 +148,13 @@ function ScreenController() {
 
     if (!selectedColumn) return;
     game.playRound(rowIndex, colIndex);
+
     updateScreen();
+    if (game.getGameEnd() === true) {
+      document.querySelector(".turn").textContent =
+        `${game.getActivePlayer().name} wins`;
+      return;
+    }
   }
   document.querySelector(".restart").addEventListener("click", () => {
     ScreenController();
