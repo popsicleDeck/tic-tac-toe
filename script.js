@@ -38,6 +38,7 @@ function Cell() {
 }
 
 function GameController(playerOne = "Player One", playerTwo = "Player Two") {
+  let gameEnd = false;
   const board = Gameboard();
   const players = [
     { name: playerOne, token: "x" },
@@ -54,11 +55,41 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
     board.printBoard();
     console.log(`${getActivePlayer().name}'s turn`);
   };
+  let turn = 0;
   const playRound = (row, column) => {
-    if (board.getBoard()[row][column].getValue() != 0) return;
+    const b = board.getBoard();
+    if (b[row][column].getValue() != 0 || gameEnd === true) return;
+
+    turn += 1;
     board.playerTurn(row, column, getActivePlayer().token);
     console.log(`${getActivePlayer().name} writes ${getActivePlayer().token}`);
     // add checks for a winner and log the winner to the console
+    if (turn >= 5) {
+      if (
+        b[row].filter((cell) => cell.getValue() == getActivePlayer().token)
+          .length == 3
+      ) {
+        console.log(`${getActivePlayer().name} wins`);
+        gameEnd = true;
+        return;
+      } else if (
+        b[0][column].getValue() == b[1][column].getValue() &&
+        b[1][column].getValue() == b[2][column].getValue()
+      ) {
+        console.log(`${getActivePlayer().name} wins`);
+        gameEnd = true;
+        return;
+      } else if (
+        (b[1][1].getValue() == b[0][0].getValue() &&
+          b[1][1].getValue() == b[2][2].getValue()) ||
+        (b[1][1].getValue() == b[0][2].getValue() &&
+          b[1][1].getValue() === b[2][0].getValue())
+      ) {
+        console.log(`${getActivePlayer().name} wins`);
+        gameEnd = true;
+        return;
+      }
+    }
 
     switchPlayerTurn();
     printNewRound();
@@ -68,6 +99,7 @@ function GameController(playerOne = "Player One", playerTwo = "Player Two") {
     playRound,
     getActivePlayer,
     getBoard: board.getBoard,
+    gameEnd,
   };
 }
 
@@ -105,6 +137,8 @@ function ScreenController() {
     updateScreen();
   }
   boardDiv.addEventListener("click", clickHandlerBoard);
+  const getBoardDiv = () => boardDiv;
   updateScreen();
+  return { getBoardDiv, clickHandlerBoard };
 }
 ScreenController();
